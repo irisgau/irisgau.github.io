@@ -176,8 +176,27 @@ h1, h2, h3 {
     pointer-events: auto;
   }
 
+  .wrapper {
+    max-width: none;
+    padding-right: clamp(20px, 4vw, 56px);
+    padding-left: clamp(20px, 4vw, 56px);
+  }
+
+  .intro {
+    padding-bottom: 0;
+  }
+
+  .page-content {
+    padding-bottom: 0;
+  }
+
+  .bottom {
+    padding-top: 20px;
+    padding-bottom: 20px;
+  }
+
   h2 {
-    margin: 44px 0 10px;
+    margin: 30px 0 8px;
     font-size: inherit;
   }
 }
@@ -218,20 +237,19 @@ h1, h2, h3 {
   max-width: min(440px, 40vw);
 }
 
-// The ball sits in a clear spot, with its note underneath.
+// The ball and the notes stay with the window as the page scrolls.
 .court {
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
+  --ball: 50%;
+
+  position: fixed;
+  inset: 0;
   z-index: 2;
-  height: 100vh;
   overflow: hidden;
   pointer-events: none;
 
   .table-ball {
     bottom: 66px;
-    left: 52%;
+    left: var(--ball);
     width: 92px;
     height: 92px;
     border-radius: 50%;
@@ -243,7 +261,7 @@ h1, h2, h3 {
     position: absolute;
     right: 24px;
     bottom: 20px;
-    max-width: calc(48vw - 160px);
+    max-width: calc(60vw - 250px);
     text-align: right;
 
     p {
@@ -268,28 +286,22 @@ h1, h2, h3 {
   }
 }
 
-@media (max-width: 899px) {
+@media (max-width: 639px) {
   .desk-text {
     max-width: none;
-    min-height: 0;
   }
 
-  .desk-gap {
-    height: 340px;
-
-    &:last-child {
-      height: 510px;
-    }
-  }
-
+  // On phones they would cover the words, so they wait at the end of the page.
   .court {
+    --ball: 62%;
+
+    position: absolute;
     top: auto;
-    bottom: 100px;
+    bottom: 68px;
     height: 440px;
 
     .table-ball {
       bottom: 126px;
-      left: 62%;
     }
 
     .ball-note {
