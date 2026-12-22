@@ -8,9 +8,6 @@ layout: default
     <h1>{{ page.heading | escape }}</h1>
     {{ content }}
   </div>
-  <div class="table-notes">
-    <p>Drag things around<span id="table-more">, <button type="button" class="text-button" id="table-add">add another</button>,</span> or <span style="white-space: nowrap"><button type="button" class="text-button" id="table-reset">start over</button>.</span></p>
-  </div>
   <div class="desk-gap"></div>
   <h2 id="apps">Mini apps</h2>
   {% include apps.html %}
@@ -29,5 +26,8 @@ layout: default
 <div class="court" id="court">
   <button type="button" class="table-ball" id="ball" aria-label="Hit the tennis ball"><img src="{{ '/assets/images/tennis-ball.png' | relative_url }}" alt="" draggable="false"></button>
   <p class="ball-note" id="ball-note" aria-live="polite">Tap the ball to keep it in the air.</p>
+  <div class="table-notes">
+    <p>Drag things around<span id="table-more">, <button type="button" class="text-button" id="table-add">add another</button>,</span> or <span style="white-space: nowrap"><button type="button" class="text-button" id="table-reset">start over</button>.</span></p>
+  </div>
 </div>
 <script src="{{ '/js/table.js' | relative_url }}"></script>

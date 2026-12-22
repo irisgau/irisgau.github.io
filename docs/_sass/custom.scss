@@ -135,17 +135,6 @@ h1, h2, h3 {
   }
 }
 
-.table-notes {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  column-gap: 32px;
-  padding-top: 10px;
-
-  p {
-    margin: 0;
-  }
-}
 
 
 .text-button {
@@ -202,7 +191,8 @@ h1, h2, h3 {
 
 .desk,
 .court {
-  button {
+  .table-piece,
+  .table-ball {
     position: absolute;
     padding: 0;
     border: 0;
@@ -226,7 +216,6 @@ h1, h2, h3 {
   position: relative;
   z-index: 1;
   max-width: min(440px, 40vw);
-  min-height: 1140px;
 }
 
 // The ball sits in a clear spot, with its note underneath.
@@ -236,7 +225,7 @@ h1, h2, h3 {
   right: 0;
   left: 0;
   z-index: 2;
-  height: 590px;
+  height: 100vh;
   overflow: hidden;
   pointer-events: none;
 
@@ -248,6 +237,18 @@ h1, h2, h3 {
     border-radius: 50%;
     cursor: pointer;
     touch-action: manipulation;
+  }
+
+  .table-notes {
+    position: absolute;
+    right: 24px;
+    bottom: 20px;
+    max-width: calc(48vw - 160px);
+    text-align: right;
+
+    p {
+      margin: 0;
+    }
   }
 
   .ball-note {
@@ -277,17 +278,28 @@ h1, h2, h3 {
     height: 340px;
 
     &:last-child {
-      height: 440px;
+      height: 510px;
     }
   }
 
   .court {
     top: auto;
-    bottom: 0;
+    bottom: 100px;
     height: 440px;
 
     .table-ball {
+      bottom: 126px;
       left: 62%;
+    }
+
+    .ball-note {
+      top: calc(100% - 120px);
+    }
+
+    .table-notes {
+      right: 20px;
+      bottom: 0;
+      max-width: none;
     }
   }
 }

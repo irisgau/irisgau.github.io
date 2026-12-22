@@ -15,23 +15,56 @@
   // Each piece has a spot for wide screens (x%, y) and one for phones (gap, x%, y).
   var phone = window.matchMedia('(max-width: 899px)');
   var gaps = document.querySelectorAll('.desk-gap');
+  var words = document.querySelector('.desk-text');
+  var court = document.getElementById('court');
 
-  function fit(el) {
-    var img = el.firstElementChild;
-    if (!img.naturalWidth) return;
+  function layout() {
     var w = table.clientWidth;
     var scale = phone.matches ? 0.6 : Math.max(0.75, Math.min(1.15, w / 1280));
-    var limit = img.naturalWidth > img.naturalHeight ? 324 : 220;
-    var width = Math.min(img.naturalWidth / 2, limit) * scale;
-    var spot = (phone.matches ? el.dataset.phone : el.dataset.wide).split(',').map(Number);
-    var left = phone.matches ? spot[1] : spot[0];
-    var y = phone.matches ? gaps[spot[0]].getBoundingClientRect().top - table.getBoundingClientRect().top + spot[2] : spot[1];
-    el.style.width = width + 'px';
-    el.style.left = Math.max(0, Math.min(w * left / 100, w - width - 8)) + 'px';
-    el.style.top = y + 'px';
-    el.classList.add('ready');
-    var at = spots.get(el);
-    if (at) move(el, at.x, at.y);
+    var pageTop = table.getBoundingClientRect().top;
+    var floor = Math.max(window.innerHeight, 570); // bottom of the first screen
+    var strip = floor - 176; // from here to the floor is kept clear for the ball
+    var placed = [];
+
+    pieces.forEach(function (el) {
+      var img = el.firstElementChild;
+      if (!img.naturalWidth) return;
+      var limit = img.naturalWidth > img.naturalHeight ? 324 : 220;
+      var width = Math.min(img.naturalWidth / 2, limit) * scale;
+      var spot = (phone.matches ? el.dataset.phone : el.dataset.wide).split(',').map(Number);
+      placed.push({
+        el: el,
+        width: width,
+        height: width * img.naturalHeight / img.naturalWidth,
+        left: phone.matches ? spot[1] : spot[0],
+        y: phone.matches ? gaps[spot[0]].getBoundingClientRect().top - pageTop + spot[2] : spot[1]
+      });
+    });
+
+    if (!phone.matches) {
+      // Whatever would sit in the ball's strip starts below it instead.
+      var low = placed.filter(function (p) { return p.y + p.height + 12 > strip; });
+      var first = Math.min.apply(null, low.filter(function (p) { return extras.indexOf(p.el) < 0; })
+        .map(function (p) { return p.y; }));
+      var shift = isFinite(first) ? Math.max(0, floor + 24 - first) : 0;
+      low.forEach(function (p) { p.y = Math.max(floor + 24, p.y + shift); });
+    }
+
+    var end = 0;
+    placed.forEach(function (p) {
+      p.el.style.width = p.width + 'px';
+      p.el.style.left = Math.max(0, Math.min(w * p.left / 100, w - p.width - 8)) + 'px';
+      p.el.style.top = p.y + 'px';
+      p.el.classList.add('ready');
+      if (extras.indexOf(p.el) < 0) end = Math.max(end, p.y + p.height);
+    });
+    court.style.height = phone.matches ? '' : floor + 'px';
+    words.style.minHeight = phone.matches ? '' : end + 20 - (words.getBoundingClientRect().top - pageTop) + 'px';
+
+    placed.forEach(function (p) {
+      var at = spots.get(p.el);
+      if (at) move(p.el, at.x, at.y);
+    });
   }
 
   // Keep the middle of every piece on the table.
@@ -46,8 +79,7 @@
 
   pieces.forEach(function (el) {
     var img = el.firstElementChild;
-    img.addEventListener('load', function () { fit(el); });
-    if (img.complete) fit(el);
+    img.addEventListener('load', layout);
 
     el.addEventListener('pointerdown', function (e) {
       if (e.button) return;
@@ -78,7 +110,6 @@
     if (next) {
       next.hidden = false;
       next.style.zIndex = ++top;
-      fit(next);
     }
     showMore();
   });
@@ -89,10 +120,10 @@
     showMore();
   });
   showMore();
+  layout();
 
   // ---- Ball ----
 
-  var court = document.getElementById('court');
   var x = 0, y = 0, vx = 0, vy = 0, spin = 0, last = 0, frame = 0;
   var count = 0, best = 0;
 
@@ -159,7 +190,7 @@
   ball.addEventListener('click', function (e) { if (e.detail === 0) hit(Math.random() - 0.5); });
 
   window.addEventListener('resize', function () {
-    pieces.forEach(fit);
+    layout();
     x = Math.max(-ball.offsetLeft, Math.min(x, court.clientWidth - ball.offsetWidth - ball.offsetLeft));
     place();
   });
