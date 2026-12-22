@@ -1,47 +1,35 @@
 ---
 layout: default
 ---
-<div class="intro">
-  <h1>{{ page.heading | escape }}</h1>
-  {{ content }}
-</div>
-
 {% include table.html %}
 
-<section class="row" id="apps">
-  <h2>Mini apps</h2>
-  <div>{% include apps.html %}</div>
-</section>
-
-<section class="row">
-  <h2>Artwork</h2>
-  <div>
-    <div class="pictures">
-      {%- for path in page.art %}
-      {%- assign name = path | split: "/" | last | split: "." | first %}
-      <img src="{{ path | relative_url }}" alt="{{ name | escape }}" loading="lazy">
-      {%- endfor %}
-    </div>
-    <p><a href="{{ '/artwork/' | relative_url }}">All artwork</a></p>
+<div class="desk-text">
+  <div class="intro">
+    <h1>{{ page.heading | escape }}</h1>
+    {{ content }}
   </div>
-</section>
-
-<section class="row">
+  <div class="table-notes">
+    <p>Drag things around<span id="table-more">, <button type="button" class="text-button" id="table-add">add another</button>,</span> or <button type="button" class="text-button" id="table-reset">start over</button>.</p>
+    <p class="score" aria-live="polite">Tap the ball to keep it in the air.</p>
+  </div>
+  <div class="desk-gap"></div>
+  <h2 id="apps">Mini apps</h2>
+  {% include apps.html %}
+  <div class="desk-gap"></div>
   <h2>Writing</h2>
-  <div>
-    <ul class="plain-list">
-      {%- for post in site.posts %}
-      <li><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a><br>{{ post.date | date: "%B %Y" }}</li>
-      {%- endfor %}
-    </ul>
-  </div>
-</section>
+  <ul class="plain-list">
+    {%- for post in site.posts %}
+    <li><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a><br>{{ post.date | date: "%B %Y" }}</li>
+    {%- endfor %}
+  </ul>
+  <h2>Artwork</h2>
+  <p><a href="{{ '/artwork/' | relative_url }}">All artwork</a></p>
+  <div class="desk-gap"></div>
+</div>
 
-<section class="row">
-  <h2>Me</h2>
-  <div class="pictures">
-    <img src="{{ '/assets/images/about/me-1.jpeg' | relative_url }}" alt="Iris hiking in the mountains" loading="lazy">
-    <img src="{{ '/assets/images/about/me-2.jpeg' | relative_url }}" alt="Iris dancing outdoors" loading="lazy">
-    <img src="{{ '/assets/images/about/me-3.jpeg' | relative_url }}" alt="Iris above a hillside town at sunset" loading="lazy">
-  </div>
-</section>
+<div class="court" id="court">
+  <button type="button" class="table-ball" id="ball" aria-label="Hit the tennis ball"><img src="{{ '/assets/images/tennis-ball.png' | relative_url }}" alt="" draggable="false"></button>
+  <span class="ball-count" id="ball-count" aria-hidden="true"></span>
+  <p class="score">Tap the ball to keep it in the air.</p>
+</div>
+<script src="{{ '/js/table.js' | relative_url }}"></script>

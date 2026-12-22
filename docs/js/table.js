@@ -1,8 +1,9 @@
-// The drawing table on the homepage: drag the pictures, keep the ball up.
+// The homepage is a table: drag the pictures, keep the ball up.
 (function () {
   var table = document.getElementById('table');
   var ball = document.getElementById('ball');
-  var score = document.getElementById('score');
+  var number = document.getElementById('ball-count');
+  var notes = document.querySelectorAll('.score'); // one by the intro, one by the ball on phones
   var more = document.getElementById('table-more');
   var pieces = Array.prototype.slice.call(table.querySelectorAll('.table-piece'));
   var extras = pieces.filter(function (el) { return el.hidden; });
@@ -12,15 +13,23 @@
 
   // ---- Pictures ----
 
+  // Each piece has a spot for wide screens (x%, y) and one for phones (gap, x%, y).
+  var phone = window.matchMedia('(max-width: 799px)');
+  var gaps = document.querySelectorAll('.desk-gap');
+
   function fit(el) {
     var img = el.firstElementChild;
     if (!img.naturalWidth) return;
     var w = table.clientWidth;
-    var scale = Math.max(0.6, w / 1080);
+    var scale = phone.matches ? 0.6 : Math.max(0.75, Math.min(1.15, w / 1280));
     var limit = img.naturalWidth > img.naturalHeight ? 324 : 220;
     var width = Math.min(img.naturalWidth / 2, limit) * scale;
+    var spot = (phone.matches ? el.dataset.phone : el.dataset.wide).split(',').map(Number);
+    var left = phone.matches ? spot[1] : spot[0];
+    var y = phone.matches ? gaps[spot[0]].getBoundingClientRect().top - table.getBoundingClientRect().top + spot[2] : spot[1];
     el.style.width = width + 'px';
-    el.style.left = Math.max(0, Math.min(w * el.dataset.left / 100, w - width - 6)) + 'px';
+    el.style.left = Math.max(0, Math.min(w * left / 100, w - width - 8)) + 'px';
+    el.style.top = y + 'px';
     el.classList.add('ready');
     var at = spots.get(el);
     if (at) move(el, at.x, at.y);
@@ -84,23 +93,34 @@
 
   // ---- Ball ----
 
+  var court = document.getElementById('court');
   var x = 0, y = 0, vx = 0, vy = 0, spin = 0, last = 0, frame = 0;
   var count = 0, best = 0;
+
+  function say(text) { notes.forEach(function (el) { el.textContent = text; }); }
+
+  // The number rides on the ball without spinning.
+  function place() {
+    var at = 'translate(' + x + 'px, ' + y + 'px)';
+    ball.style.transform = at + ' rotate(' + spin + 'deg)';
+    number.style.transform = at;
+  }
 
   function hit(offset) {
     vy = -760;
     vx = vx * 0.3 - offset * 620;
     count += 1;
     best = Math.max(best, count);
-    score.textContent = count;
+    number.textContent = count;
+    say(count + ' in a row.');
     if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); }
   }
 
   function tick(now) {
     var dt = Math.min(0.032, Math.max(0, now - last) / 1000);
     var minX = -ball.offsetLeft;
-    var maxX = table.clientWidth - ball.offsetWidth - ball.offsetLeft;
-    var minY = ball.offsetHeight - table.clientHeight;
+    var maxX = court.clientWidth - ball.offsetWidth - ball.offsetLeft;
+    var minY = ball.offsetHeight - court.clientHeight;
     var resting = false;
     last = now;
     vy += 1500 * dt;
@@ -112,12 +132,12 @@
     if (y < minY) { y = minY; vy = Math.abs(vy) * 0.4; }
     if (y >= 0 && vy > 0) {
       y = 0;
-      if (count) { score.textContent = 'Dropped it. Best so far: ' + best + '.'; count = 0; }
+      if (count) { say('Dropped it. Best so far: ' + best + '.'); count = 0; number.textContent = ''; }
       vy *= -0.62;
       vx *= 0.8;
       if (vy > -60) { vy = 0; resting = Math.abs(vx) < 14; }
     }
-    ball.style.transform = 'translate(' + x + 'px, ' + y + 'px) rotate(' + spin + 'deg)';
+    place();
     frame = resting ? 0 : requestAnimationFrame(tick);
   }
 
@@ -131,7 +151,7 @@
 
   window.addEventListener('resize', function () {
     pieces.forEach(fit);
-    x = Math.max(-ball.offsetLeft, Math.min(x, table.clientWidth - ball.offsetWidth - ball.offsetLeft));
-    ball.style.transform = 'translate(' + x + 'px, ' + y + 'px) rotate(' + spin + 'deg)';
+    x = Math.max(-ball.offsetLeft, Math.min(x, court.clientWidth - ball.offsetWidth - ball.offsetLeft));
+    place();
   });
 })();
