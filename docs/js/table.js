@@ -2,8 +2,7 @@
 (function () {
   var table = document.getElementById('table');
   var ball = document.getElementById('ball');
-  var number = document.getElementById('ball-count');
-  var notes = document.querySelectorAll('.score'); // one by the intro, one by the ball on phones
+  var note = document.getElementById('ball-note');
   var more = document.getElementById('table-more');
   var pieces = Array.prototype.slice.call(table.querySelectorAll('.table-piece'));
   var extras = pieces.filter(function (el) { return el.hidden; });
@@ -14,7 +13,7 @@
   // ---- Pictures ----
 
   // Each piece has a spot for wide screens (x%, y) and one for phones (gap, x%, y).
-  var phone = window.matchMedia('(max-width: 799px)');
+  var phone = window.matchMedia('(max-width: 899px)');
   var gaps = document.querySelectorAll('.desk-gap');
 
   function fit(el) {
@@ -97,13 +96,18 @@
   var x = 0, y = 0, vx = 0, vy = 0, spin = 0, last = 0, frame = 0;
   var count = 0, best = 0;
 
-  function say(text) { notes.forEach(function (el) { el.textContent = text; }); }
+  function say(text) {
+    note.textContent = text;
+    note.classList.toggle('counting', count > 0);
+  }
 
-  // The number rides on the ball without spinning.
+  // The note stays under the ball, and inside the page.
   function place() {
-    var at = 'translate(' + x + 'px, ' + y + 'px)';
-    ball.style.transform = at + ' rotate(' + spin + 'deg)';
-    number.style.transform = at;
+    var middle = ball.offsetLeft + ball.offsetWidth / 2 + x;
+    var half = note.offsetWidth / 2 + 8;
+    middle = Math.max(half, Math.min(court.clientWidth - half, middle));
+    ball.style.transform = 'translate(' + x + 'px, ' + y + 'px) rotate(' + spin + 'deg)';
+    note.style.transform = 'translate(' + (middle - note.offsetWidth / 2) + 'px, ' + y + 'px)';
   }
 
   function hit(offset) {
@@ -111,8 +115,7 @@
     vx = vx * 0.3 - offset * 620;
     count += 1;
     best = Math.max(best, count);
-    number.textContent = count;
-    say(count + ' in a row.');
+    say(count);
     if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); }
   }
 
@@ -120,7 +123,7 @@
     var dt = Math.min(0.032, Math.max(0, now - last) / 1000);
     var minX = -ball.offsetLeft;
     var maxX = court.clientWidth - ball.offsetWidth - ball.offsetLeft;
-    var minY = ball.offsetHeight - court.clientHeight;
+    var minY = -ball.offsetTop;
     var resting = false;
     last = now;
     vy += 1500 * dt;
@@ -132,10 +135,16 @@
     if (y < minY) { y = minY; vy = Math.abs(vy) * 0.4; }
     if (y >= 0 && vy > 0) {
       y = 0;
-      if (count) { say('Dropped it. Best so far: ' + best + '.'); count = 0; number.textContent = ''; }
+      if (count) { count = 0; say('Dropped it. Best so far: ' + best + '.'); }
       vy *= -0.62;
       vx *= 0.8;
-      if (vy > -60) { vy = 0; resting = Math.abs(vx) < 14; }
+      if (vy > -60) {
+        // Done bouncing: roll back to where it started.
+        vy = 0;
+        vx = -x * 3;
+        resting = Math.abs(x) < 0.5;
+        if (resting) { x = 0; vx = 0; }
+      }
     }
     place();
     frame = resting ? 0 : requestAnimationFrame(tick);
@@ -154,4 +163,5 @@
     x = Math.max(-ball.offsetLeft, Math.min(x, court.clientWidth - ball.offsetWidth - ball.offsetLeft));
     place();
   });
+  place();
 })();

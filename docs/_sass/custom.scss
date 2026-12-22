@@ -147,9 +147,6 @@ h1, h2, h3 {
   }
 }
 
-.score {
-  font-variant-numeric: tabular-nums;
-}
 
 .text-button {
   padding: 0;
@@ -228,20 +225,24 @@ h1, h2, h3 {
 .desk-text {
   position: relative;
   z-index: 1;
-  max-width: 440px;
-  min-height: 1040px;
+  max-width: min(440px, 40vw);
+  min-height: 1140px;
 }
 
+// The ball sits in a clear spot, with its note underneath.
 .court {
-  position: fixed;
-  inset: 0;
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
   z-index: 2;
+  height: 590px;
   overflow: hidden;
   pointer-events: none;
 
   .table-ball {
-    bottom: 0;
-    left: 62%;
+    bottom: 66px;
+    left: 52%;
     width: 92px;
     height: 92px;
     border-radius: 50%;
@@ -249,27 +250,24 @@ h1, h2, h3 {
     touch-action: manipulation;
   }
 
-  .ball-count {
+  .ball-note {
     position: absolute;
-    bottom: 0;
-    left: 62%;
-    width: 92px;
-    font-size: 32px;
-    font-weight: 500;
-    line-height: 92px;
+    top: calc(100% - 60px);
+    left: 0;
+    width: 160px;
+    margin: 0;
+    line-height: 1.35;
     text-align: center;
-  }
 
-  .score {
-    display: none;
+    &.counting {
+      font-size: 32px;
+      font-weight: 500;
+      line-height: 1.2;
+    }
   }
 }
 
-@media (max-width: 799px) {
-  .table-notes .score {
-    display: none;
-  }
-
+@media (max-width: 899px) {
   .desk-text {
     max-width: none;
     min-height: 0;
@@ -284,21 +282,12 @@ h1, h2, h3 {
   }
 
   .court {
-    position: absolute;
     top: auto;
+    bottom: 0;
     height: 440px;
 
-    .table-ball,
-    .ball-count {
-      bottom: 44px;
-    }
-
-    .score {
-      display: block;
-      position: absolute;
-      right: 20px;
-      bottom: 10px;
-      margin: 0;
+    .table-ball {
+      left: 62%;
     }
   }
 }
