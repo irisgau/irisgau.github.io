@@ -1,0 +1,23 @@
+{%- comment -%}
+  Every image in assets/images/table goes on the table, in filename order.
+  The first 9 are out from the start. The rest come out with "add another".
+  Images show at half their pixel width, up to a limit. See README.md.
+{%- endcomment -%}
+{%- assign start = 9 -%}
+{%- assign spots = "3,7,-4|36,4,3|76,5,4|59,9,-6|6,54,5|23,50,-3|40,64,8|58,54,10|85,57,-5|50,30,-4|28,22,5|62,38,3|14,30,-7|44,14,6" | split: "|" -%}
+{%- assign pictures = site.static_files | where_exp: "f", "f.path contains '/assets/images/table/'" | sort: "path" -%}
+<div class="table" id="table">
+  {%- for file in pictures -%}
+    {%- assign n = forloop.index0 | modulo: spots.size -%}
+    {%- assign spot = spots[n] | split: "," -%}
+    {%- assign alt = file.basename | remove_first: "-" | replace: "-", " " | replace: "_", " " -%}
+    {%- assign alt = alt | replace: "0", "" | replace: "1", "" | replace: "2", "" | replace: "3", "" | replace: "4", "" | replace: "5", "" | replace: "6", "" | replace: "7", "" | replace: "8", "" | replace: "9", "" | strip %}
+  <button type="button" class="table-piece{% if file.extname == '.png' %} table-cutout{% endif %}" aria-label="{{ alt | escape }}. Drag it, or move it with the arrow keys." data-left="{{ spot[0] }}" style="left: {{ spot[0] }}%; top: {{ spot[1] }}%; transform: rotate({{ spot[2] }}deg)"{% if forloop.index > start %} hidden{% endif %}><img src="{{ file.path | relative_url }}" alt="" draggable="false" loading="lazy"></button>
+  {%- endfor %}
+  <button type="button" class="table-ball" id="ball" aria-label="Hit the tennis ball"><img src="{{ '/assets/images/tennis-ball.png' | relative_url }}" alt="" draggable="false"></button>
+</div>
+<div class="table-notes">
+  <p>Drag things around<span id="table-more">, <button type="button" class="text-button" id="table-add">add another</button>,</span> or <button type="button" class="text-button" id="table-reset">start over</button>.</p>
+  <p id="score" aria-live="polite">Tap the ball to keep it in the air.</p>
+</div>
+<script src="{{ '/js/table.js' | relative_url }}"></script>

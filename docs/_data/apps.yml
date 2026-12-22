@@ -1,0 +1,19 @@
+# The Mini apps list. To add one, copy an entry and change it.
+# Entries without a url are left off the site.
+- name: The room you fill
+  url: /the-room-you-fill/
+  about: What your follower count looks like as an actual room of people.
+
+- name: Time off planner
+  url: /time-off-planner/
+  about: Can I take that trip or not?
+
+# Needs a demo version that doesn't use the live party sheet.
+- name: Snack Showdown
+  url:
+  about: Everyone brings a snack, everyone votes.
+
+# Needs a web version.
+- name: Cat Tracker
+  url:
+  about: Meals, meds and litter box, logged in one tap.

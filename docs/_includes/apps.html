@@ -1,0 +1,7 @@
+<ul class="plain-list">
+  {%- for app in site.data.apps -%}
+    {%- if app.url %}
+    <li><a href="{{ app.url }}">{{ app.name | escape }}</a><br>{{ app.about | escape }}</li>
+    {%- endif -%}
+  {%- endfor %}
+</ul>

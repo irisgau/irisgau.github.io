@@ -1,11 +1,46 @@
 ---
 layout: default
 ---
-
-<div class="home">
-  {%- if page.title -%}
-    <h1 class="page-heading">{{ page.title }}</h1>
-  {%- endif -%}
-
+<div class="intro">
   {{ content }}
 </div>
+
+{% include table.html %}
+
+<section class="row" id="apps">
+  <h2>Mini apps</h2>
+  <div>{% include apps.html %}</div>
+</section>
+
+<section class="row">
+  <h2>Artwork</h2>
+  <div>
+    <div class="pictures">
+      {%- for path in page.art %}
+      {%- assign name = path | split: "/" | last | split: "." | first %}
+      <img src="{{ path | relative_url }}" alt="{{ name | escape }}" loading="lazy">
+      {%- endfor %}
+    </div>
+    <p><a href="{{ '/artwork/' | relative_url }}">All artwork</a></p>
+  </div>
+</section>
+
+<section class="row">
+  <h2>Writing</h2>
+  <div>
+    <ul class="plain-list">
+      {%- for post in site.posts %}
+      <li><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a><br>{{ post.date | date: "%B %Y" }}</li>
+      {%- endfor %}
+    </ul>
+  </div>
+</section>
+
+<section class="row">
+  <h2>Me</h2>
+  <div class="pictures">
+    <img src="{{ '/assets/images/about/me-1.jpeg' | relative_url }}" alt="Iris hiking in the mountains" loading="lazy">
+    <img src="{{ '/assets/images/about/me-2.jpeg' | relative_url }}" alt="Iris dancing outdoors" loading="lazy">
+    <img src="{{ '/assets/images/about/me-3.jpeg' | relative_url }}" alt="Iris above a hillside town at sunset" loading="lazy">
+  </div>
+</section>
