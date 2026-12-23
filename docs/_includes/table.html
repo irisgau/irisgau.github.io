@@ -1,9 +1,9 @@
 {%- comment -%}
   Every image in assets/images/table goes on the page, in filename order.
-  The first 12 are out from the start. The rest come out with "add another".
+  The first 7 are out from the start. The rest come out with "add another".
   js/table.js sizes them to fit the window. See README.md.
 {%- endcomment -%}
-{%- assign start = 12 -%}
+{%- assign start = 7 -%}
 {%- assign tilts = "-4|3|4|-6|5|-3|8|10|-5|4|-3|5|-4|5|3|-7|6" | split: "|" -%}
 {%- assign pictures = site.static_files | where_exp: "f", "f.path contains '/assets/images/table/'" | sort: "path" -%}
 <div class="desk" id="table">

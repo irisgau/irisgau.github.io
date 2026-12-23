@@ -87,7 +87,7 @@
     if (phone.matches) {
       h = Math.max(105, Math.min(170, w * 0.34));
       boxes = Array.prototype.map.call(gaps, function (gap, g) {
-        var list = starters.filter(function (el, i) { return (i < 5 ? 0 : i < 9 ? 1 : 2) === g; });
+        var list = starters.filter(function (el, i) { return (i < 3 ? 0 : i < 5 ? 1 : 2) === g; });
         var tall = rows(list, w - 32, h, 0).height + 24;
         gap.style.height = tall + (g === 2 ? 245 : 16) + 'px';
         return { list: list, height: tall };
@@ -107,7 +107,7 @@
       box.width = w - box.left - 20;
       box.height = window.innerHeight - foot - box.top;
       // The largest size at which everything still fits.
-      var low = 84, high = 300;
+      var low = 84, high = Math.max(84, Math.min(280, window.innerHeight * 0.27));
       for (var n = 0; n < 14; n++) {
         h = (low + high) / 2;
         var plan = rows(starters, box.width, h, BALL);
@@ -123,7 +123,7 @@
     extras.forEach(function (el, i) {
       var box = boxes[i % boxes.length];
       var ew = h * shape(el);
-      put(el, box.left + (box.width - ew) * [0.3, 0.75, 0.5, 0.1, 0.9][i % 5], box.top + (box.height * 0.7 - h) * [0.5, 0.2, 0.9, 0.7, 0.6][i % 5], h);
+      put(el, box.left + (box.width - ew) * [0.3, 0.8, 0.55, 0.05, 0.95, 0.42, 0.15, 0.68, 0.25, 0.9][i % 10], box.top + Math.max(0, box.height * 0.7 - h) * [0.5, 0.25, 0.9, 0.7, 0.75, 0.1, 0.3, 0.55, 0.95, 0.45][i % 10], h);
     });
     pieces.forEach(show);
     if (placeBall) placeBall();
