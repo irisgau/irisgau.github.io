@@ -131,7 +131,7 @@
         fill(box.list, box, h, 0);
       });
       var last = boxes[2];
-      gaps[2].style.height = last.height + shelve(16, last.top + last.height + 12, last.width, h) + 245 + 'px';
+      gaps[2].style.height = last.height + shelve(16, last.top + last.height + 12, last.width, h) + 120 + 'px';
       court.style.removeProperty('--ball');
     } else {
       gaps.forEach(function (gap) { gap.style.height = ''; });
@@ -295,7 +295,18 @@
     note.style.transform = 'translate(' + (middle - note.offsetWidth / 2) + 'px, ' + y + 'px)';
   }
 
+  // Phones: a ball in play bounces between the top and bottom of the screen,
+  // wherever the page is scrolled. At rest it belongs to the end of the page.
+  function play(on) {
+    function top() { return court.getBoundingClientRect().top + ball.offsetTop; }
+    if (court.classList.contains('playing') === on) return;
+    var before = top();
+    court.classList.toggle('playing', on);
+    y += before - top();
+  }
+
   function hit(offset) {
+    if (phone.matches) play(true);
     vy = -760;
     vx = vx * 0.3 - offset * 620;
     count += 1;
@@ -328,7 +339,13 @@
         vy = 0;
         vx = -x * 3;
         resting = Math.abs(x) < 0.5;
-        if (resting) { x = 0; vx = 0; }
+        if (resting) {
+          x = 0;
+          vx = 0;
+          play(false);
+          if (y < -1) resting = false; // scrolled up: it drops to the end of the page
+          else y = 0;
+        }
       }
     }
     place();
@@ -347,6 +364,7 @@
   window.addEventListener('resize', function () {
     // On phones the address bar hides and shows while scrolling. Leave the art alone then.
     if (window.innerWidth !== wide || !(phone.matches || touch.matches)) layout();
+    if (!phone.matches) play(false);
     x = Math.max(-ball.offsetLeft, Math.min(x, court.clientWidth - ball.offsetWidth - ball.offsetLeft));
     place();
   });

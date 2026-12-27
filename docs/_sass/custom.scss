@@ -243,6 +243,20 @@ h1, h2, h3 {
 }
 
 // The ball and the notes stay with the window as the page scrolls.
+.table-notes {
+  position: fixed;
+  right: 24px;
+  bottom: 20px;
+  z-index: 2;
+  max-width: calc(60vw - 250px);
+  text-align: right;
+  pointer-events: none;
+
+  p {
+    margin: 0;
+  }
+}
+
 .court {
   --ball: 50%;
 
@@ -260,18 +274,6 @@ h1, h2, h3 {
     border-radius: 50%;
     cursor: pointer;
     touch-action: manipulation;
-  }
-
-  .table-notes {
-    position: absolute;
-    right: 24px;
-    bottom: 20px;
-    max-width: calc(60vw - 250px);
-    text-align: right;
-
-    p {
-      margin: 0;
-    }
   }
 
   .ball-note {
@@ -304,28 +306,29 @@ h1, h2, h3 {
   }
 
   // On phones they would cover the words, so they wait at the end of the page.
+  // While the ball is in play it stays with the screen.
   .court {
     --ball: 62%;
 
     position: absolute;
-    top: auto;
-    bottom: 68px;
-    height: 440px;
 
-    .table-ball {
-      bottom: 126px;
+    &.playing {
+      position: fixed;
     }
+  }
 
-    .ball-note {
-      top: calc(100% - 120px);
-    }
+  .table-notes {
+    position: absolute;
+    right: 20px;
+    bottom: 176px;
+    left: 20px;
+    max-width: none;
+    text-wrap: balance;
+  }
 
-    .table-notes {
-      right: 20px;
-      bottom: 0;
-      left: 20px;
-      max-width: none;
-      text-wrap: balance;
-    }
+  // Leaves room for the ball beside the links.
+  .layout-home .bottom {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
