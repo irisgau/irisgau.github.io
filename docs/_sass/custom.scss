@@ -115,7 +115,8 @@ h1, h2, h3 {
   width: 18%;
   cursor: grab;
   opacity: 0;
-  touch-action: none;
+  touch-action: pan-y pinch-zoom; // js/table.js decides between dragging and scrolling
+  -webkit-touch-callout: none;
 
   &.ready {
     opacity: 1;
@@ -123,6 +124,10 @@ h1, h2, h3 {
 
   &:active {
     cursor: grabbing;
+  }
+
+  &.held {
+    scale: 1.05;
   }
 
   img {
@@ -286,7 +291,14 @@ h1, h2, h3 {
   }
 }
 
-@media (max-width: 639px) {
+// Phones, upright or sideways. Same sizes as `phone` in js/table.js.
+@media (max-width: 639px), (max-width: 950px) and (max-height: 480px) {
+  // Keeps the menu on one line.
+  .top nav {
+    column-gap: min(16px, 3vw);
+    font-size: 16px;
+  }
+
   .desk-text {
     max-width: none;
   }
@@ -311,7 +323,9 @@ h1, h2, h3 {
     .table-notes {
       right: 20px;
       bottom: 0;
+      left: 20px;
       max-width: none;
+      text-wrap: balance;
     }
   }
 }

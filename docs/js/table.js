@@ -6,16 +6,19 @@
   var more = document.getElementById('table-more');
   var pieces = Array.prototype.slice.call(table.querySelectorAll('.table-piece'));
   var extras = pieces.filter(function (el) { return el.hidden; });
-  var spots = new Map(); // where each moved piece is, as a share of the window
+  // Where each moved piece is. x is a share of the window's width. y is a share
+  // of its height on wide windows, and px from the starting place on phones.
+  var spots = { phone: new Map(), wide: new Map() };
   var homes = new Map(); // where each piece starts, in px
   var top = 10;
   var drag = null;
+  var wide = 0, tall = 0; // the window size the layout was made for
 
   // ---- Pictures ----
 
   // Wide windows: the art fills the first screen beside the text.
-  // Phones: the art fills the gaps between the sections.
-  var phone = window.matchMedia('(max-width: 639px)');
+  // Phones, upright or sideways: the art fills the gaps between the sections.
+  var phone = window.matchMedia('(max-width: 639px), (max-width: 950px) and (max-height: 480px)');
   var gaps = document.querySelectorAll('.desk-gap');
   var words = document.querySelector('.desk-text');
   var court = document.getElementById('court');
@@ -72,6 +75,33 @@
     });
   }
 
+  // Phones: extra pieces get their own rows under the last starters, so each one
+  // appears just above the ball. Returns the height of the rows in use.
+  function shelve(left, top, width, h) {
+    var gap = 10 + h * 0.15;
+    var list = [], used = 0, height = 0, y = top;
+    function close() {
+      var spare = Math.max(0, width - used) / (list.length + 1);
+      var x = left + spare;
+      list.forEach(function (el) {
+        put(el, x, y, h);
+        x += h * shape(el) + gap + spare;
+        if (!el.hidden) height = y + h + gap - top;
+      });
+      y += h + gap;
+      list = [];
+      used = 0;
+    }
+    extras.forEach(function (el) {
+      var w = h * shape(el);
+      if (list.length && used + gap + w > width) close();
+      used += (list.length ? gap : 0) + w;
+      list.push(el);
+    });
+    if (list.length) close();
+    return height;
+  }
+
   // Measured fresh each time, since changing a height can scroll the page.
   function topOf(el) { return el.getBoundingClientRect().top - table.getBoundingClientRect().top; }
 
@@ -83,14 +113,16 @@
     extras = extras.filter(shape);
     var w = table.clientWidth;
     var boxes, h;
+    wide = window.innerWidth;
+    tall = window.innerHeight;
 
     if (phone.matches) {
       h = Math.max(105, Math.min(170, w * 0.34));
       boxes = Array.prototype.map.call(gaps, function (gap, g) {
         var list = starters.filter(function (el, i) { return (i < 3 ? 0 : i < 5 ? 1 : 2) === g; });
-        var tall = rows(list, w - 32, h, 0).height + 24;
-        gap.style.height = tall + (g === 2 ? 245 : 16) + 'px';
-        return { list: list, height: tall };
+        var height = rows(list, w - 32, h, 0).height + 24;
+        if (g < 2) gap.style.height = height + 16 + 'px';
+        return { list: list, height: height };
       });
       boxes.forEach(function (box, g) {
         box.left = 16;
@@ -98,6 +130,8 @@
         box.top = topOf(gaps[g]) + 8;
         fill(box.list, box, h, 0);
       });
+      var last = boxes[2];
+      gaps[2].style.height = last.height + shelve(16, last.top + last.height + 12, last.width, h) + 245 + 'px';
       court.style.removeProperty('--ball');
     } else {
       gaps.forEach(function (gap) { gap.style.height = ''; });
@@ -117,40 +151,55 @@
       box.height = Math.max(box.height, rows(starters, box.width, h, BALL).height);
       fill(starters, box, h, BALL);
       court.style.setProperty('--ball', box.left + 34 + 'px');
-      boxes = [box];
+      extras.forEach(function (el, i) {
+        var ew = h * shape(el);
+        put(el, box.left + (box.width - ew) * [0.3, 0.8, 0.55, 0.05, 0.95, 0.42, 0.15, 0.68, 0.25, 0.9][i % 10], box.top + Math.max(0, box.height * 0.7 - h) * [0.5, 0.25, 0.9, 0.7, 0.75, 0.1, 0.3, 0.55, 0.95, 0.45][i % 10], h);
+      });
     }
-
-    extras.forEach(function (el, i) {
-      var box = boxes[i % boxes.length];
-      var ew = h * shape(el);
-      put(el, box.left + (box.width - ew) * [0.3, 0.8, 0.55, 0.05, 0.95, 0.42, 0.15, 0.68, 0.25, 0.9][i % 10], box.top + Math.max(0, box.height * 0.7 - h) * [0.5, 0.25, 0.9, 0.7, 0.75, 0.1, 0.3, 0.55, 0.95, 0.45][i % 10], h);
-    });
     pieces.forEach(show);
     if (placeBall) placeBall();
   }
 
-  // Put a moved piece where it was left, as a share of the window.
-  function show(el) {
-    var at = spots.get(el);
-    var home = homes.get(el);
-    if (!at || !home) { el.style.translate = ''; return; }
-    el.style.translate = at.x * table.clientWidth - home.left - home.w / 2 + 'px ' +
-      (at.y * window.innerHeight - home.top - home.h / 2) + 'px';
-  }
+  function moved() { return phone.matches ? spots.phone : spots.wide; }
 
   // Middle of a piece, in px.
   function middle(el) {
-    var at = spots.get(el);
+    var at = moved().get(el);
     var home = homes.get(el);
-    return at ? { x: at.x * table.clientWidth, y: at.y * window.innerHeight } : { x: home.left + home.w / 2, y: home.top + home.h / 2 };
+    var x = home.left + home.w / 2, y = home.top + home.h / 2;
+    if (!at) return { x: x, y: y };
+    return { x: at.x * table.clientWidth, y: phone.matches ? y + at.y : at.y * tall };
+  }
+
+  // Put a moved piece where it was left.
+  function show(el) {
+    var home = homes.get(el);
+    if (!home || !moved().has(el)) { el.style.translate = ''; return; }
+    var at = middle(el);
+    el.style.translate = at.x - home.left - home.w / 2 + 'px ' + (at.y - home.top - home.h / 2) + 'px';
   }
 
   // Keep the middle of every piece on the table.
   function move(el, x, y) {
+    var home = homes.get(el);
     x = Math.max(0, Math.min(table.clientWidth, x));
     y = Math.max(0, Math.min(table.clientHeight, y));
-    spots.set(el, { x: x / table.clientWidth, y: y / window.innerHeight });
+    moved().set(el, { x: x / table.clientWidth, y: phone.matches ? y - home.top - home.h / 2 : y / tall });
     show(el);
+  }
+
+  function lift() {
+    clearTimeout(drag.hold);
+    drag.up = true;
+    drag.el.style.zIndex = ++top;
+    drag.el.classList.add('held');
+  }
+
+  function drop(e) {
+    if (!drag || drag.id !== e.pointerId) return;
+    clearTimeout(drag.hold);
+    drag.el.classList.remove('held');
+    drag = null;
   }
 
   pieces.forEach(function (el) {
@@ -158,18 +207,36 @@
     img.addEventListener('load', layout);
     img.addEventListener('error', layout);
 
+    // A mouse picks a piece up right away. A finger picks it up by going sideways
+    // or holding still for a moment, so swiping up or down still scrolls the page.
     el.addEventListener('pointerdown', function (e) {
-      if (e.button) return;
+      if (e.button || drag) return;
       var at = middle(el);
-      drag = { el: el, dx: at.x - e.clientX, dy: at.y - e.clientY };
-      el.setPointerCapture(e.pointerId);
-      el.style.zIndex = ++top;
+      drag = { el: el, id: e.pointerId, dx: at.x - e.clientX, dy: at.y - e.clientY, x: e.clientX, y: e.clientY };
+      if (e.pointerType === 'touch') {
+        drag.hold = setTimeout(lift, 180);
+      } else {
+        el.setPointerCapture(e.pointerId);
+        lift();
+      }
     });
     el.addEventListener('pointermove', function (e) {
-      if (drag && drag.el === el) move(el, drag.dx + e.clientX, drag.dy + e.clientY);
+      if (!drag || drag.id !== e.pointerId) return;
+      if (!drag.up) {
+        var across = Math.abs(e.clientX - drag.x), down = Math.abs(e.clientY - drag.y);
+        if (Math.max(across, down) < 6) return;
+        if (down > across) { drop(e); return; }
+        lift();
+      }
+      move(el, drag.dx + e.clientX, drag.dy + e.clientY);
     });
-    el.addEventListener('pointerup', function () { drag = null; });
-    el.addEventListener('pointercancel', function () { drag = null; });
+    el.addEventListener('pointerup', drop);
+    el.addEventListener('pointercancel', drop);
+    // Once a piece is picked up, the page holds still.
+    el.addEventListener('touchmove', function (e) {
+      if (drag && drag.up && e.cancelable) e.preventDefault();
+    }, { passive: false });
+    el.addEventListener('contextmenu', function (e) { if (drag) e.preventDefault(); });
     el.addEventListener('keydown', function (e) {
       var step = { ArrowLeft: [-24, 0], ArrowRight: [24, 0], ArrowUp: [0, -24], ArrowDown: [0, 24] }[e.key];
       if (!step) return;
@@ -182,6 +249,13 @@
 
   function showMore() { more.hidden = !extras.some(function (el) { return el.hidden; }); }
 
+  // Lay out again without the buttons moving from under the finger.
+  function refit() {
+    var before = line.getBoundingClientRect().top;
+    layout();
+    window.scrollBy(0, line.getBoundingClientRect().top - before);
+  }
+
   document.getElementById('table-add').addEventListener('click', function () {
     var next = extras.find(function (el) { return el.hidden; });
     if (next) {
@@ -189,12 +263,15 @@
       next.style.zIndex = ++top;
     }
     showMore();
+    refit();
   });
   document.getElementById('table-reset').addEventListener('click', function () {
-    spots.clear();
+    spots.phone.clear();
+    spots.wide.clear();
     pieces.forEach(function (el) { el.style.translate = ''; el.style.zIndex = ''; });
     extras.forEach(function (el) { el.hidden = true; });
     showMore();
+    refit();
   });
   showMore();
   layout();
@@ -266,8 +343,10 @@
   // Enter or Space. Mouse and touch are already handled above.
   ball.addEventListener('click', function (e) { if (e.detail === 0) hit(Math.random() - 0.5); });
 
+  var touch = window.matchMedia('(pointer: coarse)');
   window.addEventListener('resize', function () {
-    layout();
+    // On phones the address bar hides and shows while scrolling. Leave the art alone then.
+    if (window.innerWidth !== wide || !(phone.matches || touch.matches)) layout();
     x = Math.max(-ball.offsetLeft, Math.min(x, court.clientWidth - ball.offsetWidth - ball.offsetLeft));
     place();
   });
